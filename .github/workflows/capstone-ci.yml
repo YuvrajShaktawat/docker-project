@@ -12,7 +12,7 @@ permissions:
 
 env:
   CONTEXT: capstone/ai-incident-copilot
-  IMAGE: ghcr.io/${{ github.repository_owner }}/ai-incident-copilot
+  # IMAGE is set in build-scan-sign: image names must be lowercase, the GitHub owner name may not be.
 
 jobs:
   lint-test:
@@ -23,9 +23,9 @@ jobs:
         uses: hadolint/hadolint-action@v3.1.0
         with:
           dockerfile: ${{ env.CONTEXT }}/Dockerfile
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Unit tests (inside the Dockerfile test stage)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ env.CONTEXT }}
           target: test
@@ -53,10 +53,12 @@ jobs:
       security-events: write # upload SARIF to the Security tab
     steps:
       - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v3
+      - name: Set lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ai-incident-copilot" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build image (load locally for scanning)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ env.CONTEXT }}
           target: runtime
@@ -80,8 +82,8 @@ jobs:
           format: sarif
           output: trivy.sarif
           severity: HIGH,CRITICAL
-      - uses: github/codeql-action/upload-sarif@v3
-        if: always()
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('trivy.sarif') != ''
         with:
           sarif_file: trivy.sarif
 
@@ -95,7 +97,7 @@ jobs:
       # ---- everything below only on main ----
       - name: Log in to GHCR
         if: github.ref == 'refs/heads/main'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -104,7 +106,7 @@ jobs:
       - name: Push multi-arch image
         if: github.ref == 'refs/heads/main'
         id: push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ env.CONTEXT }}
           target: runtime
@@ -117,7 +119,7 @@ jobs:
             ${{ env.IMAGE }}:latest
           cache-from: type=gha
 
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@v4.1.4
         if: github.ref == 'refs/heads/main'
 
       - name: Sign image + attach SBOM attestation (keyless)
