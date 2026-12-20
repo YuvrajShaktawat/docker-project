@@ -1,0 +1,4 @@
+FROM python:3.12-alpine
+COPY server.py /server.py
+# exec form: python is PID 1 and gets SIGTERM directly
+CMD ["python", "/server.py"]

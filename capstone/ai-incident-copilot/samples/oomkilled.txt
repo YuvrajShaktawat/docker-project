@@ -1,0 +1,22 @@
+Name:             payments-api-7c9d8f6b5-x2lqp
+Namespace:        prod
+Containers:
+  payments-api:
+    Image:          ghcr.io/acme/payments-api:2.3.0
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Limits:
+      memory:  256Mi
+    Requests:
+      memory:  128Mi
+    Environment:
+      DATABASE_URL:  postgresql://payments:Pr0dPassw0rd@payments-db:5432/payments
+Events:
+  Warning  BackOff  2m (x12 over 10m)  kubelet  Back-off restarting failed container payments-api
+---- last logs ----
+2026-12-19T10:02:11Z INFO  starting payments-api v2.3.0 (JVM -Xmx512m)
+2026-12-19T10:02:14Z INFO  warming product cache: 1.2M entries
+2026-12-19T10:02:19Z WARN  GC overhead high

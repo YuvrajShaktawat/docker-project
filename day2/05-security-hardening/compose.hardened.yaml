@@ -1,0 +1,28 @@
+# Reusable hardened service template. Copy these keys into any Compose service.
+services:
+  app:
+    image: python:3.12-alpine
+    command: ["python", "-m", "http.server", "8000", "--directory", "/tmp"]
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    mem_limit: 256m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1:8000:8000"
+    secrets:
+      - api_token          # mounted at /run/secrets/api_token, NOT an env var
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+secrets:
+  api_token:
+    file: ./api_token.example

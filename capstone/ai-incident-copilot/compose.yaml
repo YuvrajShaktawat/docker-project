@@ -1,0 +1,25 @@
+# Local run with the full hardening profile from module 05.
+#   cp .env.example .env   # put your key in .env (git-ignored)
+#   docker compose up --build
+services:
+  copilot:
+    build:
+      context: .
+      target: runtime
+    image: ai-incident-copilot:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 100
+    restart: unless-stopped

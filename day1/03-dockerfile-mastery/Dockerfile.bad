@@ -1,0 +1,10 @@
+# Everything wrong on purpose. Count the problems before reading README.md.
+FROM python:latest
+
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+
+ENV API_KEY=super-secret-123
+EXPOSE 8080
+CMD python app.py

@@ -1,0 +1,6 @@
+FROM python:3.12-alpine
+COPY server.py /server.py
+# A shell wrapper (shell-form CMD, or an entrypoint.sh without `exec`) makes /bin/sh PID 1.
+# PID 1 ignores SIGTERM unless it installs a handler, and sh does not forward it to python.
+# (The trailing echo stops the shell from exec-ing python directly, the way real wrapper scripts do.)
+CMD python /server.py; echo "server exited"
