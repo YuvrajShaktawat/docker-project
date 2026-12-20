@@ -5,6 +5,8 @@ ARG PYTHON_VERSION=3.12
 FROM python:${PYTHON_VERSION}-slim AS test
 WORKDIR /src
 COPY requirements.txt requirements-dev.txt ./
+# DL3042: the pip cache lives in a BuildKit cache mount, so it never lands in a layer.
+# hadolint ignore=DL3042
 RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements-dev.txt
 COPY app ./app
 COPY tests ./tests
@@ -14,7 +16,9 @@ RUN python -m pytest -q
 FROM python:${PYTHON_VERSION}-slim AS builder
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
+WORKDIR /build
 COPY requirements.txt .
+# hadolint ignore=DL3042
 RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 
 # ---------- runtime: no pip cache, no compilers, non-root, read-only friendly ----------
