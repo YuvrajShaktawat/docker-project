@@ -34,7 +34,7 @@ jobs:
       # Scoped to the capstone: day1/day2 contain deliberately insecure examples.
       # tests/ and samples/ hold fake credentials used to test the redactor.
       - name: Trivy config + secret scan of the capstone
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (pinned by SHA: tags are mutable)
         with:
           scan-type: fs
           scan-ref: ${{ env.CONTEXT }}
@@ -65,7 +65,7 @@ jobs:
           cache-from: type=gha
 
       - name: Trivy image scan (gate on fixable CRITICAL)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (pinned by SHA: tags are mutable)
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL
@@ -74,7 +74,7 @@ jobs:
 
       - name: Trivy SARIF report
         if: always()
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 (pinned by SHA: tags are mutable)
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           format: sarif
